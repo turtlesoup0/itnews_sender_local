@@ -82,13 +82,19 @@ class EtnewsScraper:
             # 페이지 로딩 대기
             await self.page.wait_for_load_state("networkidle", timeout=self.config.BROWSER_TIMEOUT)
 
-            # 로그인 성공 확인 (PDF 페이지로 리다이렉트 확인)
+            # 로그인 성공 판정: 로그인 세션 쿠키(USER_ID) 존재 여부로 판단
+            # - URL 판정은 쓰지 않음: 로그인 페이지 URL의 return_url에도 "pdf.etnews.com"이 들어가
+            #   실패를 성공으로 오판했고, 반대로 "정보변경 안내"(myinfo.html)로 넘어가면 성공을 실패로 오판함
             current_url = self.page.url
-            if "pdf_today.html" in current_url or "pdf.etnews.com" in current_url:
-                logger.info("로그인 성공")
+            cookies = await self.page.context.cookies()
+            if any(c.get("name") == "USER_ID" and c.get("value") for c in cookies):
+                if "myinfo.html" in current_url:
+                    logger.warning("로그인 성공 (사이트의 회원정보 변경 안내 페이지로 이동됨 - 다운로드는 계속 진행)")
+                else:
+                    logger.info("로그인 성공")
                 return True
             else:
-                logger.error(f"로그인 실패: 예상치 못한 URL - {current_url}")
+                logger.error(f"로그인 실패 (로그인 쿠키 없음, 아이디/비밀번호 확인 필요) - {current_url}")
                 return False
 
         except Exception as e:

@@ -1,14 +1,18 @@
 #!/bin/bash
 # launchd 실행용 래퍼 스크립트
-# venv Python 대신 system Python을 사용하여 macOS TCC 권한 문제를 회피
+# venv Python 대신 원본 Python 을 직접 실행하여 macOS TCC 권한 문제를 회피
 # (venv/bin/python3 사용 시 pyvenv.cfg 읽기가 TCC에 의해 차단됨)
 #
 # [S5] launchd stdout/stderr 로그를 월별 파일로 자동 분리하고
 #       3개월 초과 파일을 자동 정리한다. (plist 의 StandardErrorPath 는 제거됨)
 
 PROJECT_DIR="/Users/turtlesoup0-macmini/Projects/itnews_sender"
-SYSTEM_PYTHON="/Library/Developer/CommandLineTools/usr/bin/python3"
-VENV_SITE_PACKAGES="${PROJECT_DIR}/venv/lib/python3.9/site-packages"
+# 기본: Python 3.12 + venv312 (requirements-local.txt 로 고정)
+PYTHON_BIN="/Users/turtlesoup0-macmini/.local/share/uv/python/cpython-3.12.15-macos-aarch64-none/bin/python3.12"
+SITE_PACKAGES="${PROJECT_DIR}/venv312/lib/python3.12/site-packages"
+# 예비: 기본 환경을 불러오지 못할 때만 사용
+FALLBACK_PYTHON="/Library/Developer/CommandLineTools/usr/bin/python3"
+FALLBACK_SITE_PACKAGES="${PROJECT_DIR}/venv/lib/python3.9/site-packages"
 LOG_DIR="${PROJECT_DIR}/logs"
 
 mkdir -p "${LOG_DIR}"
@@ -34,11 +38,20 @@ if [ -f "${PROJECT_DIR}/.env" ]; then
     export $(grep -v '^#' "${PROJECT_DIR}/.env" | xargs)
 fi
 
-# venv의 site-packages를 PYTHONPATH에 추가
-export PYTHONPATH="${VENV_SITE_PACKAGES}:${PROJECT_DIR}"
+# 발송 전에 필요한 패키지가 모두 불러와지는지 확인하고, 안 되면 예비 환경으로 발송
+if ! PYTHONPATH="${SITE_PACKAGES}" "${PYTHON_BIN}" -c \
+    'import ssl, sqlite3, bs4, dateutil.parser, dotenv, playwright.async_api, pypdf, requests'; then
+    echo "WARNING: Python 3.12 환경을 불러오지 못해 예비 환경(3.9)으로 실행합니다"
+    PYTHON_BIN="${FALLBACK_PYTHON}"
+    SITE_PACKAGES="${FALLBACK_SITE_PACKAGES}"
+fi
+echo "python: ${PYTHON_BIN}"
+
+# site-packages를 PYTHONPATH에 추가
+export PYTHONPATH="${SITE_PACKAGES}:${PROJECT_DIR}"
 export TZ="Asia/Seoul"
 
 cd "${PROJECT_DIR}" || exit 1
 
-# system Python으로 직접 실행 (pyvenv.cfg 읽기를 회피)
-exec "${SYSTEM_PYTHON}" "${PROJECT_DIR}/run_daily.py" "$@"
+# 원본 Python 으로 직접 실행 (pyvenv.cfg 읽기를 회피)
+exec "${PYTHON_BIN}" "${PROJECT_DIR}/run_daily.py" "$@"

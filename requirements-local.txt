@@ -1,0 +1,18 @@
+# 이 Mac 의 발송 환경(venv312, Python 3.12) 고정 버전
+# 설치: uv venv --python 3.12 venv312 && uv pip install --python venv312/bin/python -r requirements-local.txt
+# playwright 를 올리면 브라우저도 다시 받아야 한다: venv312/bin/python -m playwright install chromium
+beautifulsoup4==4.15.0
+certifi==2026.11.20
+charset-normalizer==3.5.3
+greenlet==3.5.6
+idna==3.22
+playwright==1.58.0
+pyee==13.0.1
+pypdf==7.4.2
+python-dateutil==4.0.0
+python-dotenv==1.2.4
+requests==2.34.2
+soupsieve==4.1.6
+typing-extensions==4.16.0
+tzdata==2026.6
+urllib3==2.8.1

@@ -6,12 +6,12 @@
     <key>Label</key>
     <string>com.itnews.sender.cleanup</string>
     <!--
-      system Python + PYTHONPATH 로 venv site-packages 를 참조 (기존 launchd_runner.sh 와 동일한 전략)
+      원본 Python 3.12 + PYTHONPATH 로 venv312 site-packages 를 참조 (기존 launchd_runner.sh 와 동일한 전략)
       scripts/gmail_cleanup.py 내부에서 src.config.load_dotenv() 가 .env 를 자동 로드한다.
     -->
     <key>ProgramArguments</key>
     <array>
-        <string>/Library/Developer/CommandLineTools/usr/bin/python3</string>
+        <string>/Users/turtlesoup0-macmini/.local/share/uv/python/cpython-3.12.15-macos-aarch64-none/bin/python3.12</string>
         <string>/Users/turtlesoup0-macmini/Projects/itnews_sender/scripts/gmail_cleanup.py</string>
     </array>
     <!--
@@ -40,7 +40,7 @@
         <key>RETENTION_DAYS</key>
         <string>7</string>
         <key>PYTHONPATH</key>
-        <string>/Users/turtlesoup0-macmini/Projects/itnews_sender/venv/lib/python3.9/site-packages:/Users/turtlesoup0-macmini/Projects/itnews_sender</string>
+        <string>/Users/turtlesoup0-macmini/Projects/itnews_sender/venv312/lib/python3.12/site-packages:/Users/turtlesoup0-macmini/Projects/itnews_sender</string>
     </dict>
 </dict>
 </plist>

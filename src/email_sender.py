@@ -88,7 +88,7 @@ class EmailSender:
         self.config = Config
         # 수신거부 토큰 생성을 위한 시크릿 키 (Config에서 로드)
         self.unsubscribe_secret = self.config.UNSUBSCRIBE_SECRET
-        # Lambda Function URL for unsubscribe (Config에서 로드)
+        # 수신거부 서버 주소 (src/api/unsubscribe_server.py)
         self.unsubscribe_url_base = self.config.UNSUBSCRIBE_FUNCTION_URL
 
     def send_email(
@@ -372,6 +372,10 @@ class EmailSender:
         """
         return generate_token(email, self.unsubscribe_secret)
 
+    def _unsubscribe_url(self, email: str) -> str:
+        """수신자별 수신거부 링크"""
+        return f"{self.unsubscribe_url_base}/?token={self._generate_unsubscribe_token(email)}"
+
     def _create_email_body(self, recipient_email: Optional[str] = None, itfind_info: Optional["WeeklyTrend"] = None, has_toc_image: bool = False, has_etnews_image: bool = False) -> str:
         """이메일 본문 HTML 생성
 
@@ -386,8 +390,7 @@ class EmailSender:
         # 수신거부 URL 생성
         unsubscribe_url = "#"
         if recipient_email:
-            token = self._generate_unsubscribe_token(recipient_email)
-            unsubscribe_url = f"{self.unsubscribe_url_base}/?token={token}"
+            unsubscribe_url = self._unsubscribe_url(recipient_email)
 
         # ITFIND 단독 발송인 경우
         if itfind_info:
@@ -679,6 +682,9 @@ class EmailSender:
         msg["From"] = self.config.GMAIL_USER
         msg["Subject"] = shared["subject"]
         msg["To"] = recipient_email
+        # 메일 앱의 자체 수신거부 버튼 (RFC 8058)
+        msg["List-Unsubscribe"] = f"<{self._unsubscribe_url(recipient_email)}>"
+        msg["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
 
         itfind_info = shared["itfind_info"]
         toc_image_bytes = shared["toc_image_bytes"]

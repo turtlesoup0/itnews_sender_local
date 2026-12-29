@@ -50,6 +50,7 @@ __pycache__/
 venv/
 .venv/
 venv312/
+venv314/
 env/
 .env/
 .uv_cache/

@@ -10,9 +10,9 @@ PROJECT_DIR="/Users/turtlesoup0-macmini/Projects/itnews_sender"
 # 기본: Python 3.12 + venv312 (requirements-local.txt 로 고정)
 PYTHON_BIN="/Users/turtlesoup0-macmini/.local/share/uv/python/cpython-3.12.15-macos-aarch64-none/bin/python3.12"
 SITE_PACKAGES="${PROJECT_DIR}/venv312/lib/python3.12/site-packages"
-# 예비: 기본 환경을 불러오지 못할 때만 사용
-FALLBACK_PYTHON="/Library/Developer/CommandLineTools/usr/bin/python3"
-FALLBACK_SITE_PACKAGES="${PROJECT_DIR}/venv/lib/python3.9/site-packages"
+# 예비: 기본 환경을 불러오지 못할 때만 사용 (Homebrew Python 3.14 + venv314, 기본 환경과 설치 경로를 분리)
+FALLBACK_PYTHON="/opt/homebrew/opt/python@3.14/bin/python3.14"
+FALLBACK_SITE_PACKAGES="${PROJECT_DIR}/venv314/lib/python3.14/site-packages"
 LOG_DIR="${PROJECT_DIR}/logs"
 
 mkdir -p "${LOG_DIR}"
@@ -40,8 +40,8 @@ fi
 
 # 발송 전에 필요한 패키지가 모두 불러와지는지 확인하고, 안 되면 예비 환경으로 발송
 if ! PYTHONPATH="${SITE_PACKAGES}" "${PYTHON_BIN}" -c \
-    'import ssl, sqlite3, bs4, dateutil.parser, dotenv, playwright.async_api, pypdf, requests'; then
-    echo "WARNING: Python 3.12 환경을 불러오지 못해 예비 환경(3.9)으로 실행합니다"
+    'import ssl, sqlite3, bs4, dateutil.parser, dotenv, fitz, playwright.async_api, pypdf, requests'; then
+    echo "WARNING: Python 3.12 환경을 불러오지 못해 예비 환경(3.14)으로 실행합니다"
     PYTHON_BIN="${FALLBACK_PYTHON}"
     SITE_PACKAGES="${FALLBACK_SITE_PACKAGES}"
 fi
